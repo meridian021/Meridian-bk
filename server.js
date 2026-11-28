@@ -48,7 +48,7 @@ app.use(
 
 // --- Locals available to every view ---
 app.use((req, res, next) => {
-  res.locals.bankName = process.env.BANK_NAME || "Meridian Bank";
+  res.locals.bankName = process.env.BANK_NAME || "Westvale Bank";
   res.locals.currentUser = req.session.user || null;
   next();
 });
@@ -75,6 +75,6 @@ app.use(errorHandler);
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(
-    `${process.env.BANK_NAME || "Meridian Bank"} server running on port ${PORT}`,
+    `${process.env.BANK_NAME || "Westvale Bank"} server running on port ${PORT}`,
   );
 });

@@ -1,3 +1,51 @@
-<footer class="site-footer">
-  <%= bankName %> — demo banking platform. This application does not provide real banking services.
-</footer>
+<% if (title === "Welcome") { %>
+  <footer class="site-footer home-footer">
+    <div class="container">
+      <div class="home-footer-main">
+        <div class="home-footer-brand">
+          <a href="/" class="home-footer-logo"><%= bankName %></a>
+          <p>
+            A considered digital banking experience, designed around clarity
+            and simplicity.
+          </p>
+          <span class="home-footer-demo-label">DEMO BANKING PLATFORM</span>
+        </div>
+
+        <div class="home-footer-column">
+          <h3>Explore</h3>
+          <a href="/">Home</a>
+          <a href="/#platform">The platform</a>
+          <a href="/#how-it-works">Getting started</a>
+          <a href="/#experience">The experience</a>
+        </div>
+
+        <div class="home-footer-column">
+          <h3>Your account</h3>
+          <a href="/auth/register">Open an account</a>
+          <a href="/auth/login">Log in</a>
+          <% if (currentUser) { %>
+            <a href="/account/dashboard">Dashboard</a>
+          <% } %>
+        </div>
+
+        <div class="home-footer-column">
+          <h3>Get in touch</h3>
+          <a href="/contact">Contact us</a>
+          <a href="/contact">Customer support</a>
+        </div>
+      </div>
+
+      <div class="home-footer-bottom">
+        <span>© <%= new Date().getFullYear() %> <%= bankName %>.</span>
+        <span>
+          <%= bankName %> is a fictional demonstration platform, not a licensed
+          bank. It does not provide real banking services or process real money.
+        </span>
+      </div>
+    </div>
+  </footer>
+<% } else { %>
+  <footer class="site-footer">
+    <%= bankName %> — demo banking platform. This application does not provide real banking services.
+  </footer>
+<% } %>

@@ -47,7 +47,7 @@ async function sendViaBrevo({ to, subject, html, replyTo }) {
 
 async function sendViaGmail({ to, subject, html, replyTo }) {
   return gmailTransporter.sendMail({
-    from: `"${process.env.BANK_NAME || "Meridian Bank"}" <${process.env.GMAIL_USER}>`,
+    from: `"${process.env.BANK_NAME || "Westvale Bank"}" <${process.env.GMAIL_USER}>`,
     to,
     subject,
     html,

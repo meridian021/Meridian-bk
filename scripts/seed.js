@@ -9,7 +9,7 @@ async function seed() {
   await mongoose.connect(process.env.MONGODB_URI);
   console.log('Connected for seeding...');
 
-  const adminEmail = (process.env.SEED_ADMIN_EMAIL || 'admin@meridianbank.demo').toLowerCase();
+  const adminEmail = (process.env.SEED_ADMIN_EMAIL || 'admin@westvalebank.com').toLowerCase();
   const adminPassword = process.env.SEED_ADMIN_PASSWORD || 'ChangeMe123!';
 
   const existingAdmin = await User.findOne({ email: adminEmail });
@@ -18,7 +18,7 @@ async function seed() {
   } else {
     const passwordHash = await bcrypt.hash(adminPassword, 10);
     await User.create({
-      firstName: 'Meridian',
+      firstName: 'Westvale',
       lastName: 'Admin',
       email: adminEmail,
       passwordHash,

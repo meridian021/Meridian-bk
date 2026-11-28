@@ -1,7 +1,7 @@
 {
   "name": "meridian-bank",
   "version": "1.0.0",
-  "description": "Meridian Bank — fictional demo banking MVP (not a real bank)",
+  "description": "Westvale Bank — Modern Digital Banking Platform",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

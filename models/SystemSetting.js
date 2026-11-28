@@ -4,8 +4,8 @@ const mongoose = require("mongoose");
 // Fetch it with SystemSetting.getSettings() defined below.
 const systemSettingSchema = new mongoose.Schema(
   {
-    bankName: { type: String, default: "Meridian Bank" },
-    supportEmail: { type: String, default: "support@meridianbank.demo" },
+    bankName: { type: String, default: "Westvale Bank" },
+    supportEmail: { type: String, default: "meridian.support1@gmail.com" },
     emailVerificationGrandfathered: { type: Boolean, default: false },
     cardFee: { type: Number, default: 25 },
     lockedFundDailyInterestRate: { type: Number, default: 0.003 },

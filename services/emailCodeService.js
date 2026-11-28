@@ -64,7 +64,7 @@ async function sendCode({ email, purpose }) {
   console.log(`[EMAIL CODE] ${purpose} | ${normalized} | ${code}`);
 
   const copy = PURPOSE_COPY[purpose];
-  const bankName = process.env.BANK_NAME || "Meridian Bank";
+  const bankName = process.env.BANK_NAME || "Westvale Bank";
 
   await sendEmail({
     to: normalized,

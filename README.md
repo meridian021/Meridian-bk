@@ -1,4 +1,4 @@
-# Meridian Bank (demo)
+# Westvale Bank (demo)
 
 Fictional banking MVP. Not a real bank — does not process real money, real
 banking rails, or real crypto.
