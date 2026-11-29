@@ -53,6 +53,15 @@ app.use((req, res, next) => {
   next();
 });
 
+// --- Render health check ---
+app.get("/api/health", (req, res) => {
+  res.status(200).json({
+    status: "ok",
+    service: "Westvale Bank",
+    timestamp: new Date().toISOString()
+  });
+});
+
 // --- Routes ---
 app.get("/", (req, res) => {
   res.render("customer/landing", { title: "Welcome" });
