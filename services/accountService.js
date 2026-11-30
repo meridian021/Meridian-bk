@@ -2,7 +2,7 @@ const Account = require('../models/Account');
 const { getCurrencyForCountry } = require('../config/countryRules');
 const SystemSetting = require('../models/SystemSetting');
 
-/** Generates a plausible-looking demo account number. Not a real bank routing scheme. */
+/** Generates a plausible-looking account number. Not a real bank routing scheme. */
 function generateAccountNumber() {
   const digits = Math.floor(1000000000 + Math.random() * 8999999999);
   return `MB${digits}`;
