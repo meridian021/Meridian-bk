@@ -3221,7 +3221,9 @@ input:disabled {
 
 .home-balance-card {
   transform: translateY(8px);
-  transition: transform 0.35s ease, box-shadow 0.35s ease;
+  transition:
+    transform 0.35s ease,
+    box-shadow 0.35s ease;
 }
 
 .home-hero-visual:hover .home-balance-card {
@@ -3253,7 +3255,9 @@ input:disabled {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
 }
 
 .home-service-card:hover {
@@ -3708,7 +3712,7 @@ input:disabled {
     rgba(247, 247, 245, 0.97) 0%,
     rgba(247, 247, 245, 0.93) 37%,
     rgba(247, 247, 245, 0.79) 66%,
-    rgba(247, 247, 245, 0.70) 100%
+    rgba(247, 247, 245, 0.7) 100%
   );
 }
 
@@ -3998,7 +4002,9 @@ html.has-scroll-reveal [data-reveal].is-visible {
   background: #fff;
   border: 1px solid var(--color-border);
   border-radius: 16px;
-  transition: transform 250ms ease, box-shadow 250ms ease;
+  transition:
+    transform 250ms ease,
+    box-shadow 250ms ease;
 }
 
 .home-review-card:hover {
@@ -4171,7 +4177,6 @@ html.has-scroll-reveal [data-reveal].is-visible {
   }
 }
 
-
 /* WESTVALE BANK — PREMIUM BRAND IDENTITY */
 .nav .westvale-brand {
   display: inline-flex;
@@ -4194,7 +4199,7 @@ html.has-scroll-reveal [data-reveal].is-visible {
   width: 1px;
   height: 39px;
   background: #c7a45d;
-  opacity: .8;
+  opacity: 0.8;
 }
 .westvale-brand-type {
   display: flex;
@@ -4221,13 +4226,25 @@ html.has-scroll-reveal [data-reveal].is-visible {
   padding-left: 6px;
 }
 @media (max-width: 480px) {
-  .nav .westvale-brand { gap: 8px; }
-  .westvale-brand-mark { width: 43px; height: 36px; }
-  .westvale-brand-divider { height: 32px; }
-  .westvale-brand-name { font-size: 19px; letter-spacing: 1.5px; }
-  .westvale-brand-subtitle { font-size: 8px; letter-spacing: 5.5px; }
+  .nav .westvale-brand {
+    gap: 8px;
+  }
+  .westvale-brand-mark {
+    width: 43px;
+    height: 36px;
+  }
+  .westvale-brand-divider {
+    height: 32px;
+  }
+  .westvale-brand-name {
+    font-size: 19px;
+    letter-spacing: 1.5px;
+  }
+  .westvale-brand-subtitle {
+    font-size: 8px;
+    letter-spacing: 5.5px;
+  }
 }
-
 
 /* WESTVALE — ORIGINAL BRAND LOGO */
 .nav .westvale-brand {
@@ -4280,5 +4297,27 @@ html.has-scroll-reveal [data-reveal].is-visible {
   .nav .westvale-brand img {
     width: 130px !important;
     max-width: 130px !important;
+  }
+}
+@media (max-width: 480px) {
+  .step-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: nowrap;
+  }
+
+  .step-nav .btn {
+    width: auto !important;
+    min-width: 0;
+    padding: 9px 16px;
+    font-size: 13px;
+    flex: 0 0 auto;
+  }
+
+  .step-nav #nextBtn,
+  .step-nav #submitBtn {
+    margin-left: auto !important;
   }
 }
