@@ -4362,4 +4362,12 @@ html.has-scroll-reveal [data-reveal].is-visible {
     max-width: 42%;
     text-align: right;
   }
+  .transaction-left strong {
+    text-align: left;
+    text-indent: 0;
+    padding-left: 0;
+    margin-left: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
 }
