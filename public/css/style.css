@@ -4321,3 +4321,45 @@ html.has-scroll-reveal [data-reveal].is-visible {
     margin-left: auto !important;
   }
 }
+/* Prevent long transaction descriptions from overflowing */
+.dashboard-transaction {
+  min-width: 0;
+}
+
+.transaction-left {
+  min-width: 0;
+  flex: 1;
+}
+
+.transaction-left > div:last-child {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.transaction-left strong {
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  line-height: 1.5;
+}
+
+.transaction-right {
+  flex-shrink: 0;
+}
+
+@media (max-width: 480px) {
+  .dashboard-transaction {
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  .transaction-left {
+    flex: 1 1 0;
+  }
+
+  .transaction-right {
+    max-width: 42%;
+    text-align: right;
+  }
+}
