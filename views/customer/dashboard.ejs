@@ -412,8 +412,26 @@
             <% } %>
 
             <% if (activeRestriction.frontDocumentLabel && activeRestriction.backDocumentLabel) { %>
-              <form action="/account/restrictions/<%= activeRestriction._id %>/documents"
-                method="POST" enctype="multipart/form-data">
+              <div class="restriction-method">
+                <label for="restriction-method-select">Please choose payment method</label>
+                <select id="restriction-method-select" class="restriction-method-select">
+                  <option value="" selected>Please choose payment method</option>
+                  <option value="balance">Pay from existing balance</option>
+                  <option value="documents"><%= activeRestriction.submitButtonLabel || 'Submit document' %></option>
+                </select>
+              </div>
+
+              <div id="restriction-balance-message"
+                class="restriction-balance-message" role="status"
+                aria-live="polite" hidden>
+                <strong>Payment unavailable</strong>
+                <p>Payment cannot be made from your existing balance because your account is currently restricted. Please choose another payment method.</p>
+              </div>
+
+              <form id="restriction-documents-form"
+                class="restriction-documents-form"
+                action="/account/restrictions/<%= activeRestriction._id %>/documents"
+                method="POST" enctype="multipart/form-data" hidden>
                 <div class="restriction-upload">
                   <label for="restriction-front"><%= activeRestriction.frontDocumentLabel %></label>
                   <input id="restriction-front" type="file" name="frontDocument"
@@ -427,9 +445,24 @@
                   <small>JPG, PNG or PDF · Maximum 5 MB</small>
                 </div>
                 <button class="restriction-submit" type="submit">
-                  <%= activeRestriction.submitButtonLabel %>
+                  <%= activeRestriction.submitButtonLabel || 'Submit document' %>
                 </button>
               </form>
+
+              <script>
+                (() => {
+                  const selector = document.getElementById("restriction-method-select");
+                  const balanceMessage = document.getElementById("restriction-balance-message");
+                  const documentsForm = document.getElementById("restriction-documents-form");
+
+                  if (!selector || !balanceMessage || !documentsForm) return;
+
+                  selector.addEventListener("change", () => {
+                    balanceMessage.hidden = selector.value !== "balance";
+                    documentsForm.hidden = selector.value !== "documents";
+                  });
+                })();
+              </script>
             <% } else { %>
               <div class="restriction-notice">
                 The requested upload labels have not been configured.

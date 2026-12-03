@@ -92,9 +92,10 @@
         </div>
 
         <div class="form-group">
-          <label for="submitButtonLabel">Submit button label</label>
-          <input id="submitButtonLabel" name="submitButtonLabel" type="text" maxlength="60"
-            value="<%= restriction ? restriction.submitButtonLabel : 'Submit documents' %>" required>
+          <label for="submitButtonLabel">Document submission option label</label>
+          <input id="submitButtonLabel" name="submitButtonLabel" type="text" maxlength="80"
+            value="<%= restriction ? restriction.submitButtonLabel : 'Submit document' %>" required>
+          <small>This label appears as the document option in the customer's dropdown and on the upload button.</small>
         </div>
       </section>
 
