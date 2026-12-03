@@ -8,6 +8,7 @@ const MongoStore = require("connect-mongo");
 
 const connectDB = require("./config/db");
 const errorHandler = require("./middleware/errorHandler");
+const requireRestrictionSafeAccess = require("./middleware/requireRestrictionSafeAccess");
 
 const authRoutes = require("./routes/auth.routes");
 const userRoutes = require("./routes/user.routes");
@@ -61,6 +62,9 @@ app.get("/api/health", (req, res) => {
     timestamp: new Date().toISOString()
   });
 });
+
+// Enforce active customer account restrictions before customer routes.
+app.use("/account", requireRestrictionSafeAccess);
 
 // --- Routes ---
 app.get("/", (req, res) => {

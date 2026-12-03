@@ -307,17 +307,43 @@
 
     <% if (activeRestriction) { %>
       <style>
+        body.account-restricted { overflow: hidden; }
+        .nav {
+          position: relative;
+          z-index: 10000;
+        }
+
         .dashboard-page { position: relative; }
         .restriction-overlay {
-          position: absolute; inset: 0; z-index: 30;
-          display: flex; align-items: flex-start; justify-content: center;
-          padding: 48px 22px; background: rgba(16,25,22,.58);
-          backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+          position: fixed;
+          top: 80px;
+          right: 0;
+          bottom: 0;
+          left: 0;
+          z-index: 9999;
+          display: flex;
+          align-items: flex-start;
+          justify-content: center;
+          padding: 360px 24px 60px;
+          background: rgba(16,25,22,.58);
+          backdrop-filter: blur(5px);
+          -webkit-backdrop-filter: blur(5px);
           overflow-y: auto;
+          overscroll-behavior: contain;
         }
         .restriction-card {
-          width: 100%; max-width: 620px; margin: auto; padding: 34px;
-          border-radius: 18px; background: #fff; color: #20352d;
+          box-sizing: border-box;
+          width: calc(100% - 48px);
+          max-width: 420px;
+          max-height: calc(100vh - 430px);
+          margin: 0 auto;
+          padding: 24px;
+          overflow-y: auto;
+          overscroll-behavior: contain;
+          -webkit-overflow-scrolling: touch;
+          border-radius: 16px;
+          background: #fff;
+          color: #20352d;
           box-shadow: 0 24px 80px rgba(0,0,0,.22);
         }
         .restriction-symbol {
@@ -363,10 +389,38 @@
           background: #f3f7f4; color: #3c5b4a; line-height: 1.6;
         }
         .restriction-warning { margin-top: 16px; font-size: 12px; color: #78847e; }
+        .restriction-footer-links {
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          gap: 12px;
+          margin-top: 22px;
+          padding-top: 15px;
+          border-top: 1px solid #edf0ed;
+          font-size: 12px;
+        }
+        .restriction-footer-links a {
+          color: #526b5d;
+          text-decoration: none;
+          font-weight: 600;
+        }
+        .restriction-footer-links a:hover {
+          color: #173f30;
+          text-decoration: underline;
+        }
+        .restriction-footer-links span { color: #b5beb8; }
         @media (max-width: 600px) {
-          .restriction-overlay { padding: 20px 12px; }
-          .restriction-card { padding: 24px 19px; }
-          .restriction-card h2 { font-size: 22px; }
+          .restriction-overlay {
+            top: 70px;
+            padding: 45px 14px 40px;
+          }
+          .restriction-card {
+            width: calc(100% - 12px);
+            max-width: 420px;
+            max-height: calc(100vh - 120px);
+            padding: 22px 18px;
+          }
+          .restriction-card h2 { font-size: 21px; }
         }
       </style>
 
@@ -471,12 +525,21 @@
             <% } %>
 
             <div class="restriction-warning">
-              Upload only the requested supporting documents. Never upload
-              payment card details, PINs or passwords.
+              Upload only the requested and clear picture.
             </div>
           <% } %>
+
+          <div class="restriction-footer-links">
+            <a href="/contact">Contact Us</a>
+            <span aria-hidden="true">·</span>
+            <a href="/">Return to Home</a>
+          </div>
         </div>
       </section>
+
+      <script>
+        document.body.classList.add("account-restricted");
+      </script>
     <% } %>
   </div>
 </div>

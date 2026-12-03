@@ -9,65 +9,102 @@
     <span>Overview</span>
   </a>
 
-  <a
-    href="/account/transactions"
-    class="sidebar-link <%= activePage === 'transactions' ? 'active' : '' %>"
-  >
-    <span class="sidebar-icon">↔</span>
-    <span>Transactions</span>
-  </a>
+  <% if (typeof activeRestriction !== 'undefined' && activeRestriction) { %>
+    <span class="sidebar-link restriction-nav-disabled" aria-disabled="true">
+      <span class="sidebar-icon">↔</span>
+      <span>Transactions</span>
+    </span>
+    <span class="sidebar-link restriction-nav-disabled" aria-disabled="true">
+      <span class="sidebar-icon">↗</span>
+      <span>Transfers</span>
+    </span>
+    <span class="sidebar-link restriction-nav-disabled" aria-disabled="true">
+      <span class="sidebar-icon">▣</span>
+      <span>Card</span>
+    </span>
 
-  <a
-    href="/account/transfers"
-    class="sidebar-link <%= activePage === 'transfers' ? 'active' : '' %>"
-  >
-    <span class="sidebar-icon">↗</span>
-    <span>Transfers</span>
-  </a>
+    <div class="sidebar-label sidebar-label-spaced">SAVINGS & FUNDS</div>
 
-  <a
-    href="/account/card"
-    class="sidebar-link <%= activePage === 'card' ? 'active' : '' %>"
-  >
-    <span class="sidebar-icon">▣</span>
-    <span>Card</span>
-  </a>
+    <span class="sidebar-link restriction-nav-disabled" aria-disabled="true">
+      <span class="sidebar-icon">◫</span>
+      <span>Fixed Deposits</span>
+    </span>
+    <span class="sidebar-link restriction-nav-disabled" aria-disabled="true">
+      <span class="sidebar-icon">◇</span>
+      <span>Locked Funds</span>
+    </span>
+    <span class="sidebar-link restriction-nav-disabled" aria-disabled="true">
+      <span class="sidebar-icon">+</span>
+      <span>Top Up</span>
+    </span>
 
-  <div class="sidebar-label sidebar-label-spaced">SAVINGS & FUNDS</div>
+    <div class="sidebar-label sidebar-label-spaced">PERSONAL</div>
 
-  <a
-    href="/account/fixed-deposits"
-    class="sidebar-link <%= activePage === 'fixed-deposits' ? 'active' : '' %>"
-  >
-    <span class="sidebar-icon">◫</span>
-    <span>Fixed Deposits</span>
-  </a>
+    <span class="sidebar-link restriction-nav-disabled" aria-disabled="true">
+      <span class="sidebar-icon">○</span>
+      <span>Profile</span>
+    </span>
+  <% } else { %>
+    <a
+      href="/account/transactions"
+      class="sidebar-link <%= activePage === 'transactions' ? 'active' : '' %>"
+    >
+      <span class="sidebar-icon">↔</span>
+      <span>Transactions</span>
+    </a>
 
-  <a
-    href="/account/locked-funds"
-    class="sidebar-link <%= activePage === 'locked-funds' ? 'active' : '' %>"
-  >
-    <span class="sidebar-icon">◇</span>
-    <span>Locked Funds</span>
-  </a>
+    <a
+      href="/account/transfers"
+      class="sidebar-link <%= activePage === 'transfers' ? 'active' : '' %>"
+    >
+      <span class="sidebar-icon">↗</span>
+      <span>Transfers</span>
+    </a>
 
-  <a
-    href="/account/topup"
-    class="sidebar-link <%= activePage === 'topup' ? 'active' : '' %>"
-  >
-    <span class="sidebar-icon">+</span>
-    <span>Top Up</span>
-  </a>
+    <a
+      href="/account/card"
+      class="sidebar-link <%= activePage === 'card' ? 'active' : '' %>"
+    >
+      <span class="sidebar-icon">▣</span>
+      <span>Card</span>
+    </a>
 
-  <div class="sidebar-label sidebar-label-spaced">PERSONAL</div>
+    <div class="sidebar-label sidebar-label-spaced">SAVINGS & FUNDS</div>
 
-  <a
-    href="/account/profile"
-    class="sidebar-link <%= activePage === 'profile' ? 'active' : '' %>"
-  >
-    <span class="sidebar-icon">○</span>
-    <span>Profile</span>
-  </a>
+    <a
+      href="/account/fixed-deposits"
+      class="sidebar-link <%= activePage === 'fixed-deposits' ? 'active' : '' %>"
+    >
+      <span class="sidebar-icon">◫</span>
+      <span>Fixed Deposits</span>
+    </a>
+
+    <a
+      href="/account/locked-funds"
+      class="sidebar-link <%= activePage === 'locked-funds' ? 'active' : '' %>"
+    >
+      <span class="sidebar-icon">◇</span>
+      <span>Locked Funds</span>
+    </a>
+
+    <a
+      href="/account/topup"
+      class="sidebar-link <%= activePage === 'topup' ? 'active' : '' %>"
+    >
+      <span class="sidebar-icon">+</span>
+      <span>Top Up</span>
+    </a>
+
+    <div class="sidebar-label sidebar-label-spaced">PERSONAL</div>
+
+    <a
+      href="/account/profile"
+      class="sidebar-link <%= activePage === 'profile' ? 'active' : '' %>"
+    >
+      <span class="sidebar-icon">○</span>
+      <span>Profile</span>
+    </a>
+  <% } %>
 
   <a
     href="/account/support"
