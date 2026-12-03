@@ -5,11 +5,17 @@ const requireAuth = require("../middleware/requireAuth");
 const User = require("../models/User");
 const Account = require("../models/Account");
 const Transaction = require("../models/Transaction");
+const AccountRestriction = require("../models/AccountRestriction");
 
 router.get("/dashboard", requireAuth, async (req, res, next) => {
   try {
     const user = await User.findById(req.session.user.id);
     const account = await Account.findOne({ userId: user._id });
+    const activeRestriction = await AccountRestriction.findOne({
+      userId: user._id,
+      isActive: true,
+      submissionStatus: { $ne: "approved" },
+    });
     const recentTransactions = await Transaction.find({ userId: user._id })
       .sort({ createdAt: -1 })
       .limit(5);
@@ -19,6 +25,7 @@ router.get("/dashboard", requireAuth, async (req, res, next) => {
       user,
       account,
       recentTransactions,
+      activeRestriction,
     });
   } catch (err) {
     next(err);

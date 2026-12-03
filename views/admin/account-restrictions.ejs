@@ -1,0 +1,90 @@
+<div class="app-shell admin-shell">
+  <%- include('../partials/adminSidebar', { activePage: 'account-restrictions' }) %>
+
+  <div class="app-main admin-main">
+    <div class="admin-page-header admin-page-header-compact">
+      <div>
+        <p class="admin-eyebrow">ACCOUNT MANAGEMENT</p>
+        <h1>Account restrictions</h1>
+        <p class="admin-page-subtitle">
+          Manage additional verification requests and review customer submissions.
+        </p>
+      </div>
+      <a href="/admin/account-restrictions/new" class="btn btn-primary">
+        Create restriction
+      </a>
+    </div>
+
+    <form method="GET" action="/admin/account-restrictions" class="admin-search-panel">
+      <div class="admin-search-field">
+        <label for="restriction-status">Filter</label>
+        <select id="restriction-status" name="status">
+          <option value="">All restrictions</option>
+          <option value="active" <%= statusFilter === 'active' ? 'selected' : '' %>>Active</option>
+          <option value="inactive" <%= statusFilter === 'inactive' ? 'selected' : '' %>>Inactive</option>
+          <option value="not_submitted" <%= statusFilter === 'not_submitted' ? 'selected' : '' %>>Awaiting documents</option>
+          <option value="pending" <%= statusFilter === 'pending' ? 'selected' : '' %>>Pending review</option>
+          <option value="changes_requested" <%= statusFilter === 'changes_requested' ? 'selected' : '' %>>Changes requested</option>
+          <option value="rejected" <%= statusFilter === 'rejected' ? 'selected' : '' %>>Rejected</option>
+          <option value="approved" <%= statusFilter === 'approved' ? 'selected' : '' %>>Approved</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-secondary">Apply filter</button>
+    </form>
+
+    <div class="admin-table-card">
+      <% if (!restrictions.length) { %>
+        <div class="empty-state admin-empty-state">
+          <div class="admin-empty-icon">◎</div>
+          <strong>No restrictions found</strong>
+          <span>There are no records matching this filter.</span>
+        </div>
+      <% } else { %>
+        <div class="admin-table-scroll">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Customer</th>
+                <th>Reason</th>
+                <th>Submission</th>
+                <th>Restriction</th>
+                <th>Last updated</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% restrictions.forEach(function(item) { %>
+                <tr>
+                  <td class="admin-customer-cell">
+                    <strong>
+                      <%= item.userId ? item.userId.firstName + ' ' + item.userId.lastName : 'Customer unavailable' %>
+                    </strong>
+                    <span><%= item.userId ? item.userId.email : '—' %></span>
+                  </td>
+                  <td><%= item.reason || 'Additional verification' %></td>
+                  <td>
+                    <span class="badge <%= item.submissionStatus === 'approved' ? 'badge-success' : (item.submissionStatus === 'pending' ? 'badge-pending' : 'badge-error') %>">
+                      <%= item.submissionStatus.replace(/_/g, ' ') %>
+                    </span>
+                  </td>
+                  <td>
+                    <span class="badge <%= item.isActive ? 'badge-pending' : 'badge-error' %>">
+                      <%= item.isActive ? 'Active' : 'Inactive' %>
+                    </span>
+                  </td>
+                  <td class="admin-nowrap"><%= new Date(item.updatedAt).toLocaleDateString() %></td>
+                  <td>
+                    <a href="/admin/account-restrictions/<%= item._id %>/review"
+                       class="btn btn-primary admin-open-button">Review</a>
+                    <a href="/admin/account-restrictions/<%= item._id %>/edit"
+                       class="btn btn-secondary admin-open-button">Edit</a>
+                  </td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</div>

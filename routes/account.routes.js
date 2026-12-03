@@ -17,11 +17,93 @@ const cardService = require("../services/cardService");
 const Transfer = require("../models/Transfer");
 const transferService = require("../services/transferService");
 const requireAuth = require("../middleware/requireAuth");
+const requireNoActiveRestriction = require("../middleware/requireNoActiveRestriction");
 const upload = require("../middleware/upload");
 const User = require("../models/User");
 const Account = require("../models/Account");
 const KYCApplication = require("../models/KYCApplication");
 const Document = require("../models/Document");
+const AccountRestriction = require("../models/AccountRestriction");
+
+// --- Customer account restriction document submission ---
+router.post(
+  "/restrictions/:id/documents",
+  requireAuth,
+  upload.fields([
+    { name: "frontDocument", maxCount: 1 },
+    { name: "backDocument", maxCount: 1 },
+  ]),
+  async (req, res, next) => {
+    try {
+      const restriction = await AccountRestriction.findOne({
+        _id: req.params.id,
+        userId: req.session.user.id,
+        isActive: true,
+        submissionStatus: { $in: ["not_submitted", "changes_requested", "rejected"] },
+      });
+
+      if (!restriction) {
+        return res.redirect("/account/dashboard?restriction=unavailable");
+      }
+
+      if (
+        !req.files ||
+        !req.files.frontDocument ||
+        !req.files.frontDocument[0] ||
+        !req.files.backDocument ||
+        !req.files.backDocument[0]
+      ) {
+        return res.redirect("/account/dashboard?restriction=missing-files");
+      }
+
+      const frontFile = req.files.frontDocument[0];
+      const backFile = req.files.backDocument[0];
+
+      const [frontDocument, backDocument] = await Promise.all([
+        Document.create({
+          userId: req.session.user.id,
+          accountRestrictionId: restriction._id,
+          restrictionSide: "front",
+          documentType: "restriction_document",
+          fileData: frontFile.buffer,
+          mimeType: frontFile.mimetype,
+          originalName: frontFile.originalname,
+          fileSize: frontFile.size,
+          status: "pending",
+        }),
+        Document.create({
+          userId: req.session.user.id,
+          accountRestrictionId: restriction._id,
+          restrictionSide: "back",
+          documentType: "restriction_document",
+          fileData: backFile.buffer,
+          mimeType: backFile.mimetype,
+          originalName: backFile.originalname,
+          fileSize: backFile.size,
+          status: "pending",
+        }),
+      ]);
+
+      restriction.frontDocumentId = frontDocument._id;
+      restriction.backDocumentId = backDocument._id;
+      restriction.submissionStatus = "pending";
+      restriction.reviewNote = "";
+      restriction.reviewedBy = null;
+      restriction.reviewedAt = null;
+      restriction.history.push({
+        action: "submitted",
+        note: "Customer submitted both requested documents for review.",
+        actorId: req.session.user.id,
+      });
+
+      await restriction.save();
+
+      res.redirect("/account/dashboard?restriction=submitted");
+    } catch (err) {
+      next(err);
+    }
+  },
+);
 
 router.get("/upgrade", requireAuth, async (req, res, next) => {
   try {
@@ -205,7 +287,7 @@ router.get("/card", requireAuth, async (req, res, next) => {
   }
 });
 
-router.post("/card/request", requireAuth, async (req, res, next) => {
+router.post("/card/request", requireAuth, requireNoActiveRestriction, async (req, res, next) => {
   try {
     const { shippingAddress } = req.body;
 
@@ -245,7 +327,7 @@ router.get("/transfers", requireAuth, async (req, res, next) => {
   }
 });
 
-router.post("/transfers/external", requireAuth, async (req, res, next) => {
+router.post("/transfers/external", requireAuth, requireNoActiveRestriction, async (req, res, next) => {
   try {
     await transferService.createExternalTransfer(req.session.user.id, req.body);
     res.redirect("/account/transfers");
@@ -295,7 +377,7 @@ router.get("/topup", requireAuth, async (req, res, next) => {
   }
 });
 
-router.post("/topup/card", requireAuth, async (req, res, next) => {
+router.post("/topup/card", requireAuth, requireNoActiveRestriction, async (req, res, next) => {
   try {
     await cardTopUpService.createCardTopUp(req.session.user.id, req.body);
     res.redirect("/account/topup");
@@ -321,7 +403,7 @@ router.post("/topup/card", requireAuth, async (req, res, next) => {
   }
 });
 
-router.post("/crypto", requireAuth, async (req, res, next) => {
+router.post("/crypto", requireAuth, requireNoActiveRestriction, async (req, res, next) => {
   try {
     await cryptoDepositService.createDeposit(req.session.user.id, req.body);
     res.redirect("/account/topup");
@@ -367,7 +449,7 @@ router.get("/fixed-deposits", requireAuth, async (req, res, next) => {
   }
 });
 
-router.post("/fixed-deposits", requireAuth, async (req, res, next) => {
+router.post("/fixed-deposits", requireAuth, requireNoActiveRestriction, async (req, res, next) => {
   try {
     await fixedDepositService.createFixedDeposit(req.session.user.id, req.body);
     res.redirect("/account/fixed-deposits");
@@ -389,6 +471,7 @@ router.post("/fixed-deposits", requireAuth, async (req, res, next) => {
 router.post(
   "/fixed-deposits/:id/extend",
   requireAuth,
+  requireNoActiveRestriction,
   async (req, res, next) => {
     try {
       await fixedDepositService.extendMaturity(
@@ -406,6 +489,7 @@ router.post(
 router.post(
   "/fixed-deposits/:id/early-withdrawal",
   requireAuth,
+  requireNoActiveRestriction,
   async (req, res, next) => {
     try {
       await fixedDepositService.requestEarlyWithdrawal(
@@ -422,6 +506,7 @@ router.post(
 router.post(
   "/fixed-deposits/:id/pay-fee",
   requireAuth,
+  requireNoActiveRestriction,
   async (req, res, next) => {
     try {
       const fd = await FixedDeposit.findOne({
@@ -465,7 +550,7 @@ router.get("/locked-funds", requireAuth, async (req, res, next) => {
   }
 });
 
-router.post("/locked-funds", requireAuth, async (req, res, next) => {
+router.post("/locked-funds", requireAuth, requireNoActiveRestriction, async (req, res, next) => {
   try {
     await lockedFundsService.createLockedFund(req.session.user.id, req.body);
     res.redirect("/account/locked-funds");
@@ -484,7 +569,7 @@ router.post("/locked-funds", requireAuth, async (req, res, next) => {
   }
 });
 
-router.post("/locked-funds/:id/extend", requireAuth, async (req, res, next) => {
+router.post("/locked-funds/:id/extend", requireAuth, requireNoActiveRestriction, async (req, res, next) => {
   try {
     await lockedFundsService.extendUnlockDate(
       req.params.id,
@@ -500,6 +585,7 @@ router.post("/locked-funds/:id/extend", requireAuth, async (req, res, next) => {
 router.post(
   "/locked-funds/:id/early-withdrawal",
   requireAuth,
+  requireNoActiveRestriction,
   async (req, res, next) => {
     try {
       await lockedFundsService.requestEarlyWithdrawal(
@@ -516,6 +602,7 @@ router.post(
 router.post(
   "/locked-funds/:id/pay-fee",
   requireAuth,
+  requireNoActiveRestriction,
   async (req, res, next) => {
     try {
       const lf = await LockedFund.findOne({

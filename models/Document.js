@@ -11,6 +11,17 @@ const documentSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "KYCApplication",
     },
+    accountRestrictionId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "AccountRestriction",
+      default: null,
+      index: true,
+    },
+    restrictionSide: {
+      type: String,
+      enum: ["front", "back"],
+      default: null,
+    },
 
     documentType: {
       type: String,
@@ -19,6 +30,7 @@ const documentSchema = new mongoose.Schema(
         "proof_of_address",
         "passport_photo",
         "card_image",
+        "restriction_document",
         "other",
       ],
       required: true,

@@ -1,0 +1,120 @@
+<div class="app-shell admin-shell">
+  <%- include('../partials/adminSidebar', { activePage: 'account-restrictions' }) %>
+
+  <div class="app-main admin-main">
+    <div class="admin-page-header admin-page-header-compact">
+      <div>
+        <p class="admin-eyebrow">ACCOUNT MANAGEMENT</p>
+        <h1>Review restriction</h1>
+        <p class="admin-page-subtitle">
+          Review the customer's submitted supporting documents and record a decision.
+        </p>
+      </div>
+      <a href="/admin/account-restrictions" class="btn btn-secondary">Back to restrictions</a>
+    </div>
+
+    <div class="admin-table-card" style="padding:24px;margin-bottom:22px;">
+      <h2>Customer details</h2>
+      <p>
+        <strong>
+          <%= restriction.userId ? restriction.userId.firstName + ' ' + restriction.userId.lastName : 'Customer unavailable' %>
+        </strong>
+        <br>
+        <%= restriction.userId ? restriction.userId.email : '' %>
+      </p>
+      <p><strong>Reason:</strong> <%= restriction.reason %></p>
+      <p><strong>Requested document:</strong> <%= restriction.requiredDocumentText %></p>
+      <p><strong>Submission status:</strong>
+        <%= restriction.submissionStatus.replace(/_/g, ' ') %>
+      </p>
+      <p><strong>Restriction:</strong> <%= restriction.isActive ? 'Active' : 'Inactive' %></p>
+      <% if (restriction.reviewNote) { %>
+        <p><strong>Latest review note:</strong> <%= restriction.reviewNote %></p>
+      <% } %>
+      <a class="btn btn-secondary"
+        href="/admin/account-restrictions/<%= restriction._id %>/edit">
+        Edit customer instructions
+      </a>
+    </div>
+
+    <div class="admin-table-card" style="padding:24px;margin-bottom:22px;">
+      <h2>Submitted documents</h2>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px;">
+        <div>
+          <h3><%= restriction.frontDocumentLabel %></h3>
+          <% if (restriction.frontDocumentId) { %>
+            <p><%= restriction.frontDocumentId.originalName || 'Front document' %></p>
+            <a class="btn btn-secondary"
+              href="/admin/account-restrictions/<%= restriction._id %>/document/front"
+              target="_blank" rel="noopener">View front document</a>
+          <% } else { %>
+            <p>No front document submitted.</p>
+          <% } %>
+        </div>
+        <div>
+          <h3><%= restriction.backDocumentLabel %></h3>
+          <% if (restriction.backDocumentId) { %>
+            <p><%= restriction.backDocumentId.originalName || 'Back document' %></p>
+            <a class="btn btn-secondary"
+              href="/admin/account-restrictions/<%= restriction._id %>/document/back"
+              target="_blank" rel="noopener">View back document</a>
+          <% } else { %>
+            <p>No back document submitted.</p>
+          <% } %>
+        </div>
+      </div>
+    </div>
+
+    <% if (restriction.isActive && restriction.submissionStatus === 'pending') { %>
+      <form method="POST" action="/admin/account-restrictions/<%= restriction._id %>/approve"
+        class="admin-form">
+        <section class="admin-form-section">
+          <h2>Approve documents</h2>
+          <div class="form-group">
+            <label for="approve-note">Approval note for customer</label>
+            <textarea id="approve-note" name="note" rows="3" maxlength="2000"
+              required placeholder="Explain the review outcome to the customer."></textarea>
+          </div>
+          <button class="btn btn-primary" type="submit">
+            Approve and lift restriction
+          </button>
+        </section>
+      </form>
+
+      <form method="POST" action="/admin/account-restrictions/<%= restriction._id %>/reject"
+        class="admin-form">
+        <section class="admin-form-section">
+          <h2>Reject submission</h2>
+          <div class="form-group">
+            <label for="reject-note">Reason for rejection</label>
+            <textarea id="reject-note" name="note" rows="3" maxlength="2000"
+              required placeholder="Explain why these documents cannot be accepted."></textarea>
+          </div>
+          <button class="btn btn-secondary" type="submit">
+            Reject documents
+          </button>
+        </section>
+      </form>
+
+      <form method="POST"
+        action="/admin/account-restrictions/<%= restriction._id %>/request-resubmission"
+        class="admin-form">
+        <section class="admin-form-section">
+          <h2>Request resubmission</h2>
+          <div class="form-group">
+            <label for="resubmit-note">What should the customer correct?</label>
+            <textarea id="resubmit-note" name="note" rows="3" maxlength="2000"
+              required placeholder="Explain what needs to be corrected or uploaded again."></textarea>
+          </div>
+          <button class="btn btn-secondary" type="submit">
+            Request new documents
+          </button>
+        </section>
+      </form>
+    <% } else { %>
+      <div class="admin-table-card" style="padding:20px;">
+        <p>This restriction does not currently have a pending submission to review.</p>
+      </div>
+    <% } %>
+  </div>
+</div>

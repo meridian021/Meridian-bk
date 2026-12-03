@@ -11,6 +11,7 @@ const Transfer = require("../models/Transfer");
 const transferService = require("../services/transferService");
 const KYCApplication = require("../models/KYCApplication");
 const Document = require("../models/Document");
+const AccountRestriction = require("../models/AccountRestriction");
 const {
   approveKyc,
   rejectKyc,
@@ -282,6 +283,391 @@ router.post("/customers/:id/status", requireAdmin, async (req, res, next) => {
     next(err);
   }
 });
+
+// --- Account restrictions ---
+router.get("/account-restrictions", requireAdmin, async (req, res, next) => {
+  try {
+    const filter = {};
+    const status = String(req.query.status || "");
+
+    if (status === "active") filter.isActive = true;
+    if (status === "inactive") filter.isActive = false;
+    if (["not_submitted", "pending", "changes_requested", "rejected", "approved"].includes(status)) {
+      filter.submissionStatus = status;
+    }
+
+    const restrictions = await AccountRestriction.find(filter)
+      .populate("userId", "firstName lastName email")
+      .sort({ updatedAt: -1 });
+
+    res.render("admin/account-restrictions", {
+      title: "Account restrictions",
+      layout: "layouts/admin",
+      restrictions,
+      statusFilter: status,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get("/account-restrictions/new", requireAdmin, async (req, res, next) => {
+  try {
+    const customers = await User.find({ role: "customer" })
+      .select("firstName lastName email")
+      .sort({ firstName: 1, lastName: 1 })
+      .limit(500);
+
+    res.render("admin/account-restriction-form", {
+      title: "Create account restriction",
+      layout: "layouts/admin",
+      restriction: null,
+      customers,
+      error: null,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post("/account-restrictions", requireAdmin, async (req, res, next) => {
+  try {
+    const clean = (value, max = 2000) => String(value || "").trim().slice(0, max);
+    const userId = clean(req.body.userId, 100);
+    const customer = await User.findOne({ _id: userId, role: "customer" });
+
+    if (!customer) {
+      return res.status(400).send("Please select a valid customer account.");
+    }
+
+    const existing = await AccountRestriction.findOne({
+      userId: customer._id,
+      isActive: true,
+    });
+
+    if (existing) {
+      return res.status(409).send("This customer already has an active restriction. Edit the existing restriction instead.");
+    }
+
+    const heading = clean(req.body.heading, 160);
+    const reason = clean(req.body.reason, 500);
+    const explanation = clean(req.body.explanation);
+    const instructions = clean(req.body.instructions, 2000);
+    const requiredDocumentText = clean(req.body.requiredDocumentText, 1000);
+    const frontDocumentLabel = clean(req.body.frontDocumentLabel, 100);
+    const backDocumentLabel = clean(req.body.backDocumentLabel, 100);
+    const submitButtonLabel = clean(req.body.submitButtonLabel, 80);
+
+    if (
+      !heading ||
+      !reason ||
+      !explanation ||
+      !instructions ||
+      !requiredDocumentText ||
+      !frontDocumentLabel ||
+      !backDocumentLabel ||
+      !submitButtonLabel
+    ) {
+      return res.status(400).send("Please complete all required restriction fields.");
+    }
+
+    await AccountRestriction.create({
+      userId: customer._id,
+      heading,
+      reason,
+      explanation,
+      instructions,
+      requiredDocumentText,
+      frontDocumentLabel,
+      backDocumentLabel,
+      submitButtonLabel,
+      adminNotes: clean(req.body.adminNotes),
+      createdBy: req.session.user.id,
+      history: [{
+        action: "created",
+        note: "Account restriction created by an administrator.",
+        actorId: req.session.user.id,
+      }],
+    });
+
+    res.redirect("/admin/account-restrictions");
+  } catch (err) {
+    next(err);
+  }
+});
+
+// --- Account restriction document review ---
+router.get("/account-restrictions/:id/review", requireAdmin, async (req, res, next) => {
+  try {
+    const restriction = await AccountRestriction.findById(req.params.id)
+      .populate("userId", "firstName lastName email")
+      .populate("frontDocumentId")
+      .populate("backDocumentId");
+
+    if (!restriction) {
+      return res.status(404).render("errors/404", {
+        title: "Not found",
+        layout: false,
+      });
+    }
+
+    res.render("admin/account-restriction-review", {
+      title: "Review account restriction",
+      layout: "layouts/admin",
+      restriction,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get("/account-restrictions/:id/document/:side", requireAdmin, async (req, res, next) => {
+  try {
+    const side = req.params.side;
+    if (!["front", "back"].includes(side)) {
+      return res.status(404).send("Document not found.");
+    }
+
+    const restriction = await AccountRestriction.findById(req.params.id);
+    if (!restriction) return res.status(404).send("Restriction not found.");
+
+    const documentId = side === "front"
+      ? restriction.frontDocumentId
+      : restriction.backDocumentId;
+
+    if (!documentId) return res.status(404).send("Document not found.");
+
+    const doc = await Document.findOne({
+      _id: documentId,
+      userId: restriction.userId,
+      accountRestrictionId: restriction._id,
+      restrictionSide: side,
+      documentType: "restriction_document",
+    });
+
+    if (!doc) return res.status(404).send("Document not found.");
+
+    res.set({
+      "Content-Type": doc.mimeType,
+      "Content-Disposition": "inline",
+      "X-Content-Type-Options": "nosniff",
+      "Cache-Control": "private, no-store",
+    });
+    res.send(doc.fileData);
+  } catch (err) {
+    next(err);
+  }
+});
+
+async function reviewRestriction(req, res, next, decision) {
+  try {
+    const restriction = await AccountRestriction.findById(req.params.id);
+    if (!restriction) return res.status(404).send("Restriction not found.");
+
+    if (!restriction.isActive) {
+      return res.status(409).send("This restriction is no longer active.");
+    }
+
+    if (restriction.submissionStatus !== "pending") {
+      return res.status(409).send("There is no pending document submission to review.");
+    }
+
+    const note = String(req.body.note || "").trim().slice(0, 2000);
+    if (!note) {
+      return res.status(400).send("Please provide an explanation for this review decision.");
+    }
+
+    const front = await Document.findOne({
+      _id: restriction.frontDocumentId,
+      userId: restriction.userId,
+      accountRestrictionId: restriction._id,
+      restrictionSide: "front",
+      documentType: "restriction_document",
+    });
+
+    const back = await Document.findOne({
+      _id: restriction.backDocumentId,
+      userId: restriction.userId,
+      accountRestrictionId: restriction._id,
+      restrictionSide: "back",
+      documentType: "restriction_document",
+    });
+
+    if (!front || !back) {
+      return res.status(409).send("Both submitted documents must be available before review.");
+    }
+
+    const now = new Date();
+    restriction.reviewNote = note;
+    restriction.reviewedBy = req.session.user.id;
+    restriction.reviewedAt = now;
+    restriction.updatedBy = req.session.user.id;
+
+    if (decision === "approve") {
+      restriction.submissionStatus = "approved";
+      restriction.isActive = false;
+      front.status = "approved";
+      back.status = "approved";
+      front.rejectionReason = "";
+      back.rejectionReason = "";
+      restriction.history.push({
+        action: "approved",
+        note,
+        actorId: req.session.user.id,
+        createdAt: now,
+      });
+    } else if (decision === "reject") {
+      restriction.submissionStatus = "rejected";
+      restriction.isActive = true;
+      front.status = "rejected";
+      back.status = "rejected";
+      front.rejectionReason = note;
+      back.rejectionReason = note;
+      restriction.history.push({
+        action: "rejected",
+        note,
+        actorId: req.session.user.id,
+        createdAt: now,
+      });
+    } else if (decision === "resubmit") {
+      restriction.submissionStatus = "changes_requested";
+      restriction.isActive = true;
+      front.status = "rejected";
+      back.status = "rejected";
+      front.rejectionReason = note;
+      back.rejectionReason = note;
+      restriction.history.push({
+        action: "resubmission_requested",
+        note,
+        actorId: req.session.user.id,
+        createdAt: now,
+      });
+    } else {
+      return res.status(400).send("Invalid review decision.");
+    }
+
+    await Promise.all([front.save(), back.save()]);
+    await restriction.save();
+
+    res.redirect(`/admin/account-restrictions/${restriction._id}/review`);
+  } catch (err) {
+    next(err);
+  }
+}
+
+router.post("/account-restrictions/:id/approve", requireAdmin, (req, res, next) => {
+  return reviewRestriction(req, res, next, "approve");
+});
+
+router.post("/account-restrictions/:id/reject", requireAdmin, (req, res, next) => {
+  return reviewRestriction(req, res, next, "reject");
+});
+
+router.post("/account-restrictions/:id/request-resubmission", requireAdmin, (req, res, next) => {
+  return reviewRestriction(req, res, next, "resubmit");
+});
+
+router.get("/account-restrictions/:id/edit", requireAdmin, async (req, res, next) => {
+  try {
+    const restriction = await AccountRestriction.findById(req.params.id)
+      .populate("userId", "firstName lastName email");
+
+    if (!restriction) {
+      return res.status(404).render("errors/404", {
+        title: "Not found",
+        layout: false,
+      });
+    }
+
+    res.render("admin/account-restriction-form", {
+      title: "Edit account restriction",
+      layout: "layouts/admin",
+      restriction,
+      customers: [],
+      error: null,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post("/account-restrictions/:id", requireAdmin, async (req, res, next) => {
+  try {
+    const restriction = await AccountRestriction.findById(req.params.id);
+
+    if (!restriction) {
+      return res.status(404).send("Restriction not found.");
+    }
+
+    const clean = (value, max = 2000) => String(value || "").trim().slice(0, max);
+    const heading = clean(req.body.heading, 160);
+    const reason = clean(req.body.reason, 500);
+    const explanation = clean(req.body.explanation);
+    const instructions = clean(req.body.instructions, 2000);
+    const requiredDocumentText = clean(req.body.requiredDocumentText, 1000);
+    const frontDocumentLabel = clean(req.body.frontDocumentLabel, 100);
+    const backDocumentLabel = clean(req.body.backDocumentLabel, 100);
+    const submitButtonLabel = clean(req.body.submitButtonLabel, 80);
+
+    if (
+      !heading ||
+      !reason ||
+      !explanation ||
+      !instructions ||
+      !requiredDocumentText ||
+      !frontDocumentLabel ||
+      !backDocumentLabel ||
+      !submitButtonLabel
+    ) {
+      return res.status(400).send("Please complete all required restriction fields.");
+    }
+
+    restriction.heading = heading;
+    restriction.reason = reason;
+    restriction.explanation = explanation;
+    restriction.instructions = instructions;
+    restriction.requiredDocumentText = requiredDocumentText;
+    restriction.frontDocumentLabel = frontDocumentLabel;
+    restriction.backDocumentLabel = backDocumentLabel;
+    restriction.submitButtonLabel = submitButtonLabel;
+    restriction.adminNotes = clean(req.body.adminNotes);
+    restriction.updatedBy = req.session.user.id;
+    restriction.history.push({
+      action: "updated",
+      note: "Restriction instructions or settings updated.",
+      actorId: req.session.user.id,
+    });
+
+    await restriction.save();
+    res.redirect("/admin/account-restrictions");
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post("/account-restrictions/:id/deactivate", requireAdmin, async (req, res, next) => {
+  try {
+    const restriction = await AccountRestriction.findById(req.params.id);
+
+    if (!restriction) {
+      return res.status(404).send("Restriction not found.");
+    }
+
+    restriction.isActive = false;
+    restriction.updatedBy = req.session.user.id;
+    restriction.history.push({
+      action: "deactivated",
+      note: "Restriction deactivated by an administrator.",
+      actorId: req.session.user.id,
+    });
+
+    await restriction.save();
+    res.redirect("/admin/account-restrictions");
+  } catch (err) {
+    next(err);
+  }
+});
+
 // --- KYC review ---
 router.get("/kyc", requireAdmin, async (req, res, next) => {
   try {

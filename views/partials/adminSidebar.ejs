@@ -62,6 +62,14 @@
     <p class="admin-sidebar-label admin-sidebar-label-spaced">ACCOUNTS</p>
 
     <a
+      href="/admin/account-restrictions"
+      class="admin-sidebar-link <%= activePage === 'account-restrictions' ? 'active' : '' %>"
+    >
+      <span class="admin-sidebar-icon">⊘</span>
+      Account Restrictions
+    </a>
+
+    <a
       href="/admin/fixed-deposits"
       class="admin-sidebar-link <%= activePage === 'fixed-deposits' ? 'active' : '' %>"
     >
@@ -152,6 +160,13 @@
         class="<%= activePage === 'card-topups' ? 'active' : '' %>"
       >
         Card Top-ups
+      </a>
+
+      <a
+        href="/admin/account-restrictions"
+        class="<%= activePage === 'account-restrictions' ? 'active' : '' %>"
+      >
+        Account Restrictions
       </a>
 
       <a
